@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mf-freelancer
+  namespace: firsteps-dev
+spec:
+  selector:
+    matchLabels:
+      app: mf-freelancer
+  replicas: 1
+  template:
+    metadata:
+      labels:
+         app: mf-freelancer
+    spec:
+      imagePullSecrets:
+         - name: ghcr-secret-mf-authentication
+      containers:
+         - name: mf-freelancer
+           image: ghcr.io/firstepsjav/mf_freelancer:latest
+           ports:
+              - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mf-freelancer
+  namespace: firsteps-dev
+spec:
+#  type: NodePort
+  selector:
+    app: mf-freelancer
+  ports:
+    - protocol: TCP
+      port: 8080
+#      nodePort: 30001
+      targetPort: 8080
