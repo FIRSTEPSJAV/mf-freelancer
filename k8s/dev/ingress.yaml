@@ -13,10 +13,10 @@ spec:
    - host:
      http:
        paths:
-       - path: /api/mf-freelancer
+       - path: /mf-freelancer
          pathType: Prefix
          backend:
            service:
              name: mf-freelancer
              port:
-               number: 8080
+               number: 80

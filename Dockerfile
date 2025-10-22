@@ -23,7 +23,7 @@ FROM httpd:alpine
 COPY httpd.conf /usr/local/apache2/conf/httpd.conf
 
 # Copiar los archivos construidos al directorio de Apache
-COPY --from=build /app/dist/mf_freelancer/browser /usr/local/apache2/htdocs/mf_freelancer
+COPY --from=build /app/dist/mf_freelancer/browser /usr/local/apache2/htdocs/mf-freelancer
 
 # Exponer el puerto 80
 EXPOSE 80
