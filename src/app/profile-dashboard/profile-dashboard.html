@@ -14,7 +14,13 @@
             accept="application/pdf"
             (change)="onFileSelected($event)"
           />
-          <button class="btn bg-emerald-500 text-white">Generate Profile</button>
+          <button
+            class="btn bg-emerald-500 text-white"
+            (click)="uploadCV()"
+            [disabled]="!selectedFile || isUploading"
+          >
+            {{ isUploading ? 'Subiendo...' : 'Cargar CV' }}
+          </button>
         </div>
 
         <div class="pdf-container mt-5" *ngIf="pdfUrl">
@@ -26,8 +32,6 @@
           </object>
         </div>
       </div>
-
-     
     </div>
   </div>
 </main>

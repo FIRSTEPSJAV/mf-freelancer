@@ -3,50 +3,256 @@
   <div class="bg-bannerf">
     <div class="contenedorf flex flex-col py-14">
       <h1 class="text-3xl font-bold">The Freelancers</h1>
-      <p class="mt-3">Searh for the best talent, that suits your requiriments</p>
+      <p class="mt-3">Search for the best talent, that suits your requirements</p>
 
       <form
         class="bg-white mt-8 flex justify-between items-center w-full md:w-4/7 px-5 py-3 rounded-md"
-        action=""
+        (ngSubmit)="onSearch()"
       >
-        <label class="input border-none">
+        <label class="input border-none flex items-center gap-2 flex-1">
           <lucide-angular [img]="Search" class="text-gray-500 size-5"></lucide-angular>
           <input
             type="search"
+            [(ngModel)]="searchTerm"
+            name="searchTerm"
             required
-            placeholder="Titulo del freelancer, palabras clave"
-            class="focus:none"
+            placeholder="Nombre del freelancer, habilidades, email..."
+            class="focus:none w-full border-none outline-none"
           />
         </label>
-        <button class="btn bg-emerald-500 text-white py-7 px-10">Buscar</button>
+        <button type="submit" class="btn bg-emerald-500 text-white py-3 px-6 rounded-md hover:bg-emerald-600 transition-colors">
+          Buscar
+        </button>
       </form>
     </div>
   </div>
-  <!-- Filtros + Proyectos -->
 
+  <!-- Filtros + Freelancers -->
   <div class="contenedorf w-full">
     <div class="w-full grid md:grid-cols-4 gap-10 my-15">
-      <!-- JOBS -->
-      <div class="lg:col-span-4">
-        <div class="flex flex-col gap-5 md:gap-0 md:flex-row md:justify-between">
-          <div class="md:hidden">
-            <!-- <app-filters-drawer></app-filters-drawer> -->
+      
+      <!-- Filtros Sidebar (Desktop) -->
+      <div class="hidden md:block col-span-1">
+        <div class="bg-white p-6 rounded-lg  border border-gray-200">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-lg">Filtros</h3>
+            <button 
+              (click)="clearFilters()" 
+              class="text-sm text-emerald-500 hover:text-emerald-600 font-medium"
+            >
+              Limpiar
+            </button>
           </div>
 
-          <p>Mostrando 6 resultados</p>
+          <!-- Filtro por Habilidades -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium mb-2 text-gray-700">Habilidades</label>
+            <div class="space-y-2 max-h-60 overflow-y-auto">
+              <div *ngFor="let skill of allSkills" class="flex items-center">
+                <input
+                  type="checkbox"
+                  [id]="'skill-' + skill"
+                  [checked]="selectedSkills.includes(skill)"
+                  (change)="onSkillToggle(skill)"
+                  class="mr-2 rounded border-gray-300 text-emerald-500 focus:ring-emerald-500"
+                />
+                <label [for]="'skill-' + skill" class="text-sm text-gray-700 cursor-pointer flex justify-between w-full">
+                  <span>{{ skill }}</span>
+                  <span class="text-gray-400 text-xs">({{ getSkillCount(skill) }})</span>
+                </label>
+              </div>
+            </div>
+          </div>
 
-          <select class="select">
-            <option disabled selected>Ordenar por default</option>
-            <option>Crimson</option>
-            <option>Amber</option>
-            <option>Velvet</option>
+          <!-- Filtro por Nivel de Proficiencia -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium mb-2 text-gray-700">Nivel de Habilidad</label>
+            <select 
+              [(ngModel)]="selectedProficiency" 
+              (change)="onFilterChange()"
+              class="select select-bordered w-full bg-white border-gray-300 rounded-md"
+            >
+              <option value="">Todos los niveles</option>
+              <option *ngFor="let level of proficiencyLevels" [value]="level">
+                {{ level }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Filtro por Ubicación -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium mb-2 text-gray-700">Ubicación</label>
+            <select 
+              [(ngModel)]="selectedLocation" 
+              (change)="onFilterChange()"
+              class="select select-bordered w-full bg-white border-gray-300 rounded-md"
+            >
+              <option value="">Todas las ubicaciones</option>
+              <option *ngFor="let location of allLocations" [value]="location">
+                {{ location }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Filtro por Idioma -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium mb-2 text-gray-700">Idioma</label>
+            <select 
+              [(ngModel)]="selectedLanguage" 
+              (change)="onFilterChange()"
+              class="select select-bordered w-full bg-white border-gray-300 rounded-md"
+            >
+              <option value="">Todos los idiomas</option>
+              <option *ngFor="let language of allLanguages" [value]="language">
+                {{ language }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Información de resultados -->
+          <div class="mt-6 p-4 bg-gray-50 rounded-md">
+            <p class="text-sm text-gray-600">
+              <span class="font-semibold">{{ filteredProfiles.length }}</span> de 
+              <span class="font-semibold">{{ profiles.length }}</span> freelancers
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENIDO PRINCIPAL -->
+      <div class="md:col-span-3">
+        
+        <!-- Header con controles -->
+        <div class="flex flex-col gap-5 md:gap-0 md:flex-row md:justify-between items-center">
+          
+          <!-- Botón Filtros Mobile -->
+          <div class="md:hidden w-full">
+            <button 
+              (click)="toggleMobileFilters()"
+              class="btn bg-emerald-500 text-white w-full flex items-center justify-center gap-2 py-3"
+            >
+              <lucide-angular [img]="ArrowDown" class="size-4"></lucide-angular>
+              Filtros ({{ selectedSkills.length + (selectedProficiency ? 1 : 0) + (selectedLocation ? 1 : 0) + (selectedLanguage ? 1 : 0) }})
+            </button>
+          </div>
+
+          <p class="text-gray-600">Mostrando {{ filteredProfiles.length }} resultados</p>
+
+          <!-- Ordenamiento -->
+          <select 
+            [(ngModel)]="sortBy" 
+            (change)="onSortChange()"
+            class="select select-bordered bg-white border-gray-300 rounded-md"
+          >
+            <option value="name">Ordenar por: Nombre</option>
+            <option value="experience">Ordenar por: Experiencia</option>
+            <option value="skills">Ordenar por: Cantidad de Habilidades</option>
+            <option value="newest">Ordenar por: Más reciente</option>
           </select>
         </div>
-        <div class="grid md:grid-cols-3 gap-7 mt-10">
+
+        <!-- Filtros Mobile (Expandible) -->
+        <div *ngIf="showMobileFilters" class="md:hidden mt-4 bg-white p-4 rounded-lg shadow-sm border">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-lg">Filtros</h3>
+            <button 
+              (click)="clearFilters()" 
+              class="text-sm text-emerald-500 hover:text-emerald-600 font-medium"
+            >
+              Limpiar
+            </button>
+          </div>
+
+          <!-- Filtros Mobile Content -->
+          <div class="space-y-4">
+            <!-- Habilidades Mobile -->
+            <div>
+              <label class="block text-sm font-medium mb-2 text-gray-700">Habilidades</label>
+              <div class="flex flex-wrap gap-2 max-h-32 overflow-y-auto">
+                <button
+                  *ngFor="let skill of allSkills"
+                  [class]="selectedSkills.includes(skill) ? 
+                    'bg-emerald-500 text-white' : 
+                    'bg-gray-200 text-gray-700'"
+                  (click)="onSkillToggle(skill)"
+                  class="px-3 py-1 rounded-full text-sm transition-colors"
+                >
+                  {{ skill }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Nivel Mobile -->
+            <div>
+              <label class="block text-sm font-medium mb-2 text-gray-700">Nivel</label>
+              <select 
+                [(ngModel)]="selectedProficiency" 
+                (change)="onFilterChange()"
+                class="select select-bordered w-full bg-white border-gray-300 rounded-md"
+              >
+                <option value="">Todos los niveles</option>
+                <option *ngFor="let level of proficiencyLevels" [value]="level">
+                  {{ level }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Ubicación Mobile -->
+            <div>
+              <label class="block text-sm font-medium mb-2 text-gray-700">Ubicación</label>
+              <select 
+                [(ngModel)]="selectedLocation" 
+                (change)="onFilterChange()"
+                class="select select-bordered w-full bg-white border-gray-300 rounded-md"
+              >
+                <option value="">Todas las ubicaciones</option>
+                <option *ngFor="let location of allLocations" [value]="location">
+                  {{ location }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Idioma Mobile -->
+            <div>
+              <label class="block text-sm font-medium mb-2 text-gray-700">Idioma</label>
+              <select 
+                [(ngModel)]="selectedLanguage" 
+                (change)="onFilterChange()"
+                class="select select-bordered w-full bg-white border-gray-300 rounded-md"
+              >
+                <option value="">Todos los idiomas</option>
+                <option *ngFor="let language of allLanguages" [value]="language">
+                  {{ language }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <button 
+            (click)="toggleMobileFilters()"
+            class="btn bg-gray-500 text-white w-full mt-4 py-2"
+          >
+            Aplicar Filtros
+          </button>
+        </div>
+
+        <!-- Lista de Freelancers -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7 mt-10">
           <app-freelancer-card
-            *ngFor="let profile of profiles"
+            *ngFor="let profile of filteredProfiles"
             [profile]="profile"
           ></app-freelancer-card>
+        </div>
+
+        <!-- Mensaje cuando no hay resultados -->
+        <div *ngIf="filteredProfiles.length === 0" class="text-center py-10">
+          <p class="text-gray-500 text-lg">No se encontraron freelancers que coincidan con los filtros.</p>
+          <button 
+            (click)="clearFilters()" 
+            class="mt-4 text-emerald-500 hover:text-emerald-600 font-medium"
+          >
+            Limpiar filtros
+          </button>
         </div>
       </div>
     </div>

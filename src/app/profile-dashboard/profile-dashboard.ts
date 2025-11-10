@@ -21,6 +21,7 @@ export class ProfileDashboard {
 
   pdfUrl: SafeResourceUrl | null = null;
   selectedFile: File | null = null;
+  isUploading: boolean = false;
 
   constructor(private sanitizer: DomSanitizer) {}
 
@@ -36,15 +37,16 @@ export class ProfileDashboard {
         this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(unsafeUrl);
       };
       reader.readAsDataURL(file);
-
-      // Subir el archivo al backend
-      this.uploadCV(file);
     } else {
       alert('Por favor selecciona un archivo PDF válido.');
     }
   }
 
-  async uploadCV(file: File) {
+  async uploadCV() {
+    if (!this.selectedFile) {
+      alert('Por favor selecciona un archivo PDF primero.');
+      return;
+    }
 
     console.log("Doing CV")
     const token = localStorage.getItem('freelancerToken'); // Recuperar token
@@ -53,8 +55,10 @@ export class ProfileDashboard {
       return;
     }
 
+    this.isUploading = true;
+
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', this.selectedFile);
 
     try {
       const response = await axios.post(
@@ -75,6 +79,8 @@ export class ProfileDashboard {
     } catch (error: any) {
       console.error('❌ Error al subir el CV:', error);
       alert('Error al subir el CV');
+    } finally {
+      this.isUploading = false;
     }
   }
 }
