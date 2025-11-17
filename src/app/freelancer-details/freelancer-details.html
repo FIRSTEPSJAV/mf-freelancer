@@ -4,7 +4,7 @@
       <div class="flex gap-5 items-center">
         <div class="avatar">
           <div class="w-24 rounded-full">
-            <img src="/freelancerimg.jpg" />
+            <img [src]="'https://avatar.iran.liara.run/username?username=' + profile.user.name" />
           </div>
         </div>
         <div>
@@ -128,14 +128,7 @@
           </div>
         </div>
 
-        <div class="divider"></div>
-
-        <div>
-          <h3 class="text-lg font-medium">Reviews</h3>
-          <div class="mt-5">
-            <app-review-freelancer></app-review-freelancer>
-          </div>
-        </div>
+        
       </div>
 
       <div class="mt-[-120px]">
@@ -148,9 +141,7 @@
           </div>
 
           <div class="bg-white rounded-md border border-gray-200 p-7 mt-5">
-            <h3 class="font-bold text-2xl">
-              ${{profile?.user?.hourlyRate || '0'}}<span class="text-lg font-normal"> / hr</span>
-            </h3>
+            
             <div class="flex flex-col mt-4">
               <div class="flex justify-between items-center border-b border-b-gray-200 py-4">
                 <div class="flex gap-2 items-center">
